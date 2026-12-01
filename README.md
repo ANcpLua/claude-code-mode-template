@@ -5,8 +5,8 @@ People and Claude both read this file. It holds the facts and the reasons.
 `.claude/rules/code-mode.md` holds Claude's working rules, and `CONTRIBUTING.md`
 holds setup and upkeep. Each fact lives in one file.
 
-Checked against Claude Code **v2.1.332** and the
-[Code Mode docs](https://code.claude.com/docs/en/code-mode) on **2026-11-26**. The
+Checked against Claude Code **v2.1.333** and the
+[Code Mode docs](https://code.claude.com/docs/en/code-mode) on **2026-12-01**. The
 `ccc` workflow keeps this current. The trade-offs below describe that version. An
 older one has more limits: the docs' requirements list them.
 
@@ -78,10 +78,10 @@ the usual way.
   Bedrock without the Mantle endpoint. Not through a gateway or with Claude for
   Government; not under HIPAA or zero data retention.
 - **Settings that block it.** An `apiKeyHelper` or `ANTHROPIC_AUTH_TOKEN`, a custom
-  `ANTHROPIC_BASE_URL`, OpenTelemetry tracing, and launch options that take the
-  `REPL` tool away: `--restricted`, a `--tools` list without it, or a `deny` rule
-  on it. OpenTelemetry events and metrics don't block it, and neither does
-  `DISABLE_TELEMETRY` or another setting that turns feature-flag fetching off.
+  `ANTHROPIC_BASE_URL`, and launch options that take the `REPL` tool away:
+  `--restricted`, a `--tools` list without it, or a `deny` rule on it.
+  OpenTelemetry doesn't block it, and neither does `DISABLE_TELEMETRY` or another
+  setting that turns feature-flag fetching off.
 - **Less visible by default.** You see the tool calls, not the code, unless you open
   it. Values found along the way are used inside the code without Claude reading
   each one first.
@@ -120,8 +120,12 @@ the usual way.
 | `/permissions` | v2.1.332 | Refuses a rule that would be skipped at the next start and shows the reason, so a mistyped `ask` or `deny` rule doesn't fail without a word. |
 | easel, the built-in chart mod | v2.1.330 | Code can gather the numbers and easel draws the chart; it works in Code Mode from this version. |
 | OpenTelemetry events and metrics | v2.1.329 | Monitoring no longer has to be off. Each tool call the code makes sends its `tool_decision` and `tool_result` events under the tool's usual name; their `tool_use_id` starts with `repl_` or `toolu_cc_`. |
+| OpenTelemetry tracing | v2.1.333 | Tracing no longer has to be off. Each tool call the code makes gets its own spans, so a trace shows the calls inside a program. Older versions start without Code Mode while tracing is on. |
 
-## Use v2.1.332 or later
+## Use v2.1.333 or later
+
+v2.1.333 fixes high memory use while code made many calls with large MCP results
+or command output, and after that code ended.
 
 v2.1.332 fixes Code Mode problems you would otherwise hit:
 
