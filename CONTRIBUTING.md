@@ -14,7 +14,7 @@ Claude Code starts.
 
 ### Check the requirements
 
-- Claude Code v2.1.332 or later. Code Mode starts on v2.1.323, with the problems
+- Claude Code v2.1.333 or later. Code Mode starts on v2.1.323, with the problems
   `README.md` lists. Check with `claude --version`, update with `claude update`.
 - The native install of Claude Code. On Windows, also Git for Windows.
 - A supported model: Opus 5.5, Sonnet 5.5, Haiku 5.5 or Fable 5.2. On a cloud
