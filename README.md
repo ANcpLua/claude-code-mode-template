@@ -5,8 +5,8 @@ People and Claude both read this file. It holds the facts and the reasons.
 `.claude/rules/code-mode.md` holds Claude's working rules, and `CONTRIBUTING.md`
 holds setup and upkeep. Each fact lives in one file.
 
-Checked against Claude Code **v2.1.333** and the
-[Code Mode docs](https://code.claude.com/docs/en/code-mode) on **2026-12-01**. The
+Checked against Claude Code **v2.1.334** and the
+[Code Mode docs](https://code.claude.com/docs/en/code-mode) on **2026-12-02**. The
 `ccc` workflow keeps this current. The trade-offs below describe that version. An
 older one has more limits: the docs' requirements list them.
 
@@ -108,7 +108,9 @@ the usual way.
   has to check each part of a command. `UserPromptSubmit` hooks don't receive code
   output: check it in a `PostToolUse` hook on `REPL`. A hook that redacts there must
   also leave `uncutOutputNote`, the path to the uncut text, out of the copy it
-  returns.
+  returns. Don't rely on that hook to hide a value in a refused call's input, such
+  as a Bash command: the `refusedCalls` field can repeat it, and Claude reads it
+  unchanged.
 
 ## Works well with Code Mode
 
@@ -122,7 +124,20 @@ the usual way.
 | OpenTelemetry events and metrics | v2.1.329 | Monitoring no longer has to be off. Each tool call the code makes sends its `tool_decision` and `tool_result` events under the tool's usual name; their `tool_use_id` starts with `repl_` or `toolu_cc_`. |
 | OpenTelemetry tracing | v2.1.333 | Tracing no longer has to be off. Each tool call the code makes gets its own spans, so a trace shows the calls inside a program. Older versions start without Code Mode while tracing is on. |
 
-## Use v2.1.333 or later
+## Use v2.1.334 or later
+
+v2.1.334 fixes Code Mode problems you would otherwise hit:
+
+- Subagents failing again in v2.1.333 with "Agent stalled" and losing their
+  command when code ran for more than ten minutes
+- Tool calls inside code counting toward the context size, which caused early
+  compaction
+- Code overwriting an outside edit of a file after `/compact`, in some cases
+- A freeze while checking code that runs `rm` on many files, a hook-allowed MCP
+  skill being refused, and an MCP call shown as called after `Esc` at its prompt
+- With a mod that adds to or rewrites tool results: tool calls drawn as empty
+  rows, a hidden error from the code, and finished code called lost after a resume
+- An image or PDF sent again after the API rejected it
 
 v2.1.333 fixes high memory use while code made many calls with large MCP results
 or command output, and after that code ended.
@@ -166,14 +181,19 @@ them under each version.
 In `~/.claude/settings.json`:
 
 - Approve each program before it runs: `"permissions": { "ask": ["REPL"] }`. In
-  auto mode this brings the countdown prompts described under **Cons**.
+  auto mode this brings the countdown prompts described under **Cons**. If Claude
+  reports that code can't start a subagent, remove the rule.
 - Approve a specific command even in auto or bypass mode, for example
   `"permissions": { "ask": ["Bash(git push *)"] }`
 - Keep commands in the sandbox when code asks to leave it: turn on strict sandbox
   mode.
 - If you export OpenTelemetry events, leave `OTEL_LOG_TOOL_DETAILS` unset unless
   your backend may receive values that code reads and passes on, such as a token
-  from a file.
+  from a file. With tracing on, also leave `OTEL_LOG_TOOL_CONTENT` unset, and with
+  it `OTEL_LOG_RAW_API_BODIES`, `OTEL_LOG_ASSISTANT_RESPONSES` and
+  `OTEL_LOG_USER_PROMPTS`, unless your backend may receive what calls from code
+  return. Export events too and audit from those: spans can be lost after code
+  makes many calls.
 
 An organization can block Code Mode for everyone by setting
 `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE` to `0` in managed settings.
