@@ -2,6 +2,9 @@
 
 Open task for one agent; Sonnet is enough. Delete this file in the same commit that finishes it.
 
+Mode: `hootl`. `code-mode.md` reaches every Code Mode session on the Mac through chezmoi, so the
+result is a pull request, never a push to `main`; Alexander or a later session merges it.
+
 ## Prompt
 
 > Check whether `.claude/rules/code-mode.md` and `README.md` in this repository still match Claude Code
