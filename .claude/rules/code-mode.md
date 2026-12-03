@@ -96,7 +96,8 @@ Rules for every program:
 
 - Every call inside your code goes through the user's `deny` and `ask` rules and
   `PreToolUse` hooks under its usual name, such as `Bash` or `Edit`. A denial is an
-  answer. Don't rewrite a denied command into a form the rule doesn't match.
+  answer. Don't rewrite a denied command into a form the rule doesn't match, and
+  don't move a denied search to the `Grep` or `Glob` tool.
 - In `bypassPermissions` mode nothing pauses between calls, and in auto mode the
   classifier reviews the program, not each call, without seeing values computed
   while it runs. Don't pass search output or downloaded text into a destructive
@@ -104,8 +105,8 @@ Rules for every program:
 - The sandbox limits shell commands only. Your JavaScript and its file, web and MCP
   calls run outside it. Ask to run a command outside the sandbox only when it
   failed because of the sandbox, and say why.
-- If the user answers **No** without a comment, or presses `Esc`, at a prompt, the
-  code stops, and changes from calls that already finished stay. Report what
+- If the user answers **No** without a comment, or presses `Esc`, at a prompt that
+  isn't labeled as coming from a subagent, the code stops, and changes from calls that already finished stay. Report what
   finished and what didn't. A **No** with a comment refuses only that call, and the
   code can go on.
 - If a call is refused with `the hook did not finish` or `the hook failed`, report
