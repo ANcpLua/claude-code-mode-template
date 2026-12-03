@@ -45,11 +45,15 @@ biggest one: Claude in Chrome, computer use and Remote Control stop working.
    apply it.
 
 3. **Confirm:** on first launch it asks you to confirm. Choose **Yes, turn on Code
-   Mode**. Claude Code then restarts and shows this line at the top:
+   Mode**. This line near the top means Code Mode is on:
 
    ```text
    Code Mode (experimental) is on · this session can be resumed only with Code Mode on
    ```
+
+   If the line says Code Mode `will be on after you quit and start Claude Code
+   again the same way`, this session uses the ordinary tools: exit and start it
+   again as in step 1 or 2.
 
 4. **See the code:** press `Ctrl+O` and expand a **Code** row to read the JavaScript
    behind the tool calls.

@@ -5,8 +5,8 @@ People and Claude both read this file. It holds the facts and the reasons.
 `.claude/rules/code-mode.md` holds Claude's working rules, and `CONTRIBUTING.md`
 holds setup and upkeep. Each fact lives in one file.
 
-Checked against Claude Code **v2.1.334** and the
-[Code Mode docs](https://code.claude.com/docs/en/code-mode) on **2026-12-02**. The
+Checked against Claude Code **v2.1.335** and the
+[Code Mode docs](https://code.claude.com/docs/en/code-mode) on **2026-12-03**. The
 `ccc` workflow keeps this current. The trade-offs below describe that version. An
 older one has more limits: the docs' requirements list them.
 
@@ -77,8 +77,10 @@ the usual way.
   Platform on AWS. With an Enterprise Admin Console sign-in, only Agent Platform or
   Bedrock without the Mantle endpoint. Not through a gateway or with Claude for
   Government; not under HIPAA or zero data retention.
-- **Settings that block it.** An `apiKeyHelper` or `ANTHROPIC_AUTH_TOKEN`, a custom
-  `ANTHROPIC_BASE_URL`, and launch options that take the `REPL` tool away:
+- **Settings that block it.** On a direct connection to Anthropic, an
+  `apiKeyHelper`, `ANTHROPIC_AUTH_TOKEN`, or an `Authorization` or `X-Api-Key`
+  header in `ANTHROPIC_CUSTOM_HEADERS`. Also a custom `ANTHROPIC_BASE_URL`,
+  `--remote-control`, and launch options that take the `REPL` tool away:
   `--restricted`, a `--tools` list without it, or a `deny` rule on it.
   OpenTelemetry doesn't block it, and neither does `DISABLE_TELEMETRY` or another
   setting that turns feature-flag fetching off.
@@ -103,12 +105,15 @@ the usual way.
   `acceptEdits`, keeps waiting when you resume it in another mode: start a new
   session in auto mode instead.
 - **Hook edge cases.** A `PreToolUse` hook that times out refuses the call with
-  `the hook did not finish`. A command can reach the hook with a `cd` in front,
+  `the hook did not finish`. One that fails another way, such as a missing script,
+  lets the call go on to permission checks unless it sets `"onFailure": "block"`.
+  A command can reach the hook with a `cd` in front,
   such as `cd 'app' && git push`, so a hook that allows or blocks shell commands
   has to check each part of a command. `UserPromptSubmit` hooks don't receive code
   output: check it in a `PostToolUse` hook on `REPL`. A hook that redacts there must
   also leave `uncutOutputNote`, the path to the uncut text, out of the copy it
-  returns. Don't rely on that hook to hide a value in a refused call's input, such
+  returns, and set `images`, `documents` and `imagePagesFailed` to `[]` to hide
+  them. Don't rely on that hook to hide a value in a refused call's input, such
   as a Bash command: the `refusedCalls` field can repeat it, and Claude reads it
   unchanged.
 
@@ -185,6 +190,10 @@ In `~/.claude/settings.json`:
   reports that code can't start a subagent, remove the rule.
 - Approve a specific command even in auto or bypass mode, for example
   `"permissions": { "ask": ["Bash(git push *)"] }`
+- If you check file searches with `Bash` rules or hooks, cover `Grep` and `Glob`
+  too: code can search with them without running a command. Use a `Grep|Glob`
+  hook matcher, add both tools to `ask` or `deny`, or limit paths with a `Read`
+  deny rule such as `Read(./secrets/**)`.
 - Keep commands in the sandbox when code asks to leave it: turn on strict sandbox
   mode.
 - If you export OpenTelemetry events, leave `OTEL_LOG_TOOL_DETAILS` unset unless
