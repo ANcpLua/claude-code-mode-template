@@ -5,8 +5,8 @@ People and Claude both read this file. It holds the facts and the reasons.
 `.claude/rules/code-mode.md` holds Claude's working rules, and `CONTRIBUTING.md`
 holds setup and upkeep. Each fact lives in one file.
 
-Checked against Claude Code **v2.1.335** and the
-[Code Mode docs](https://code.claude.com/docs/en/code-mode) on **2026-12-03**. The
+Checked against Claude Code **v2.1.337** and the
+[Code Mode docs](https://code.claude.com/docs/en/code-mode) on **2026-12-05**. The
 `ccc` workflow keeps this current. The trade-offs below describe that version. An
 older one has more limits: the docs' requirements list them.
 
@@ -130,6 +130,9 @@ the usual way.
 | OpenTelemetry tracing | v2.1.333 | Tracing no longer has to be off. Each tool call the code makes gets its own spans, so a trace shows the calls inside a program. Older versions start without Code Mode while tracing is on. |
 
 ## Use v2.1.334 or later
+
+v2.1.337 lowers memory use in long fullscreen sessions where code makes many MCP
+calls.
 
 v2.1.334 fixes Code Mode problems you would otherwise hit:
 
