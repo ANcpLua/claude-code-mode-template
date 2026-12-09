@@ -5,8 +5,8 @@ People and Claude both read this file. It holds the facts and the reasons.
 `.claude/rules/code-mode.md` holds Claude's working rules, and `CONTRIBUTING.md`
 holds setup and upkeep. Each fact lives in one file.
 
-Checked against Claude Code **v2.1.337** and the
-[Code Mode docs](https://code.claude.com/docs/en/code-mode) on **2026-12-05**. The
+Checked against Claude Code **v2.1.339** and the
+[Code Mode docs](https://code.claude.com/docs/en/code-mode) on **2026-12-09**. The
 `ccc` workflow keeps this current. The trade-offs below describe that version. An
 older one has more limits: the docs' requirements list them.
 
@@ -61,26 +61,26 @@ the usual way.
 ## Cons
 
 - **Experimental.** It can change or disappear in any release.
-- **Lost tools.** Claude in Chrome, computer use and Remote Control don't work in
-  Code Mode sessions.
+- **Lost tools.** Claude in Chrome and computer use don't work in Code Mode
+  sessions. Code can't send files to a connector with file transfers.
 - **Terminal only.** Not in the VS Code panel, the Desktop app or cloud sessions. A
-  session can't move to the Desktop app or become a background session, and `/fork`
-  can't start a background copy. Agent-team teammates run in Code Mode in the
-  default in-process display mode and start without it in split panes.
-- **Resume lock-in.** A Code Mode session resumes only with Code Mode on. If you turn
-  it off later, those sessions can't be reopened. A session that has run on a
-  Claude subscription or a Console account can't be resumed on a cloud provider.
-  A resumed session keeps no variables from its earlier code.
-- **Narrow eligibility.** The native install, with Opus 5.5, Sonnet 5.5, Haiku 5.5
-  or Fable 5.2, on a Claude subscription, a Console account or a cloud provider:
+  session can't move to the Desktop app. Agent-team teammates run in Code Mode in
+  the default in-process display mode and start without it in split panes.
+- **Resume lock-in.** A Code Mode session resumes in Code Mode only with Code Mode
+  on. Resumed with it off, it usually moves to the ordinary tools for good. A
+  session that has run on a Claude subscription or a Console account can't be
+  resumed on a cloud provider. A resumed session keeps no variables from its
+  earlier code.
+- **Narrow eligibility.** The native install (on Windows, with Git for Windows),
+  with Opus 5.5, Sonnet 5.5, Haiku 5.5 or Fable 5.2, on a Claude subscription, a Console account or a cloud provider:
   Amazon Bedrock, Google Cloud's Agent Platform, Microsoft Foundry or Claude
   Platform on AWS. With an Enterprise Admin Console sign-in, only Agent Platform or
   Bedrock without the Mantle endpoint. Not through a gateway or with Claude for
   Government; not under HIPAA or zero data retention.
 - **Settings that block it.** On a direct connection to Anthropic, an
   `apiKeyHelper`, `ANTHROPIC_AUTH_TOKEN`, or an `Authorization` or `X-Api-Key`
-  header in `ANTHROPIC_CUSTOM_HEADERS`. Also a custom `ANTHROPIC_BASE_URL`,
-  `--remote-control`, and launch options that take the `REPL` tool away:
+  header in `ANTHROPIC_CUSTOM_HEADERS`. Also a custom `ANTHROPIC_BASE_URL` and
+  launch options that take the `REPL` tool away:
   `--restricted`, a `--tools` list without it, or a `deny` rule on it.
   OpenTelemetry doesn't block it, and neither does `DISABLE_TELEMETRY` or another
   setting that turns feature-flag fetching off.
@@ -121,6 +121,8 @@ the usual way.
 
 | Feature | Since | Why it helps |
 | --- | --- | --- |
+| Remote Control | v2.1.339 | Works in Code Mode sessions from this version, so you can follow one away from the terminal; View live output shows a running command's output there. |
+| `/background` and `/fork` | v2.1.339 | Work in Code Mode sessions from this version: move a session to the background, or start a background copy of it. |
 | `/tasks` | v2.1.329 | Lists background code, subagents, scheduled tasks, `/loop` wakeups and forks in one place; `x` stops one after asking. |
 | `/status` | v2.1.327 | Lists hook matchers that never match, so a misspelled `REPL` matcher shows up. |
 | `"onFailure": "block"` on hooks | v2.1.328 (`mcp_tool`), v2.1.329 (`command`, `http`) | A guarding hook that fails stops the call instead of letting it run. |
@@ -130,6 +132,11 @@ the usual way.
 | OpenTelemetry tracing | v2.1.333 | Tracing no longer has to be off. Each tool call the code makes gets its own spans, so a trace shows the calls inside a program. Older versions start without Code Mode while tracing is on. |
 
 ## Use v2.1.334 or later
+
+v2.1.339 makes Remote Control, `/background` and `/fork` work in Code Mode. The
+docs page, checked the same day, still lists them as unavailable and says to start
+without `--remote-control`; follow the docs' fix if `/status` names that flag as
+the reason Code Mode didn't start.
 
 v2.1.337 lowers memory use in long fullscreen sessions where code makes many MCP
 calls.
