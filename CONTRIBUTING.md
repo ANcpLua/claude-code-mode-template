@@ -24,7 +24,7 @@ Claude Code starts.
 - An interactive `claude` session in a terminal.
 
 Read the **Cons** in `README.md` before you turn it on for every session. The
-biggest one: Claude in Chrome, computer use and Remote Control stop working.
+biggest one: Claude in Chrome and computer use stop working.
 
 ### Enable it
 

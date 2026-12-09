@@ -114,11 +114,11 @@ Rules for every program:
 
 ## Outside Code Mode's reach
 
-- Claude in Chrome, computer use and Remote Control don't exist in Code Mode. When a
-  task needs a browser or the desktop, say so and tell the user to start a session
-  with `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=0 claude`.
-- The session resumes only with Code Mode on. Mention it when the user plans to pick
-  the work up somewhere else.
+- Claude in Chrome and computer use don't exist in Code Mode. When a task needs a
+  browser or the desktop, say so and tell the user to start a session with
+  `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=0 claude`.
+- Resumed with Code Mode off, the session usually moves to the ordinary tools for
+  good. Mention it when the user plans to pick the work up somewhere else.
 - After a resume, the variables of your earlier programs are gone. Compute a value
   again before you use it.
 
