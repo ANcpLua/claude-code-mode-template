@@ -5,8 +5,8 @@ People and Claude both read this file. It holds the facts and the reasons.
 `.claude/rules/code-mode.md` holds Claude's working rules, and `CONTRIBUTING.md`
 holds setup and upkeep. Each fact lives in one file.
 
-Checked against Claude Code **v2.1.339** and the
-[Code Mode docs](https://code.claude.com/docs/en/code-mode) on **2026-12-09**. The
+Checked against Claude Code **v2.1.341** and the
+[Code Mode docs](https://code.claude.com/docs/en/code-mode) on **2026-12-10**. The
 `ccc` workflow keeps this current. The trade-offs below describe that version. An
 older one has more limits: the docs' requirements list them.
 
@@ -131,7 +131,14 @@ the usual way.
 | OpenTelemetry events and metrics | v2.1.329 | Monitoring no longer has to be off. Each tool call the code makes sends its `tool_decision` and `tool_result` events under the tool's usual name; their `tool_use_id` starts with `repl_` or `toolu_cc_`. |
 | OpenTelemetry tracing | v2.1.333 | Tracing no longer has to be off. Each tool call the code makes gets its own spans, so a trace shows the calls inside a program. Older versions start without Code Mode while tracing is on. |
 
-## Use v2.1.334 or later
+## Use v2.1.340 or later
+
+v2.1.340 fixes Code Mode problems you would otherwise hit:
+
+- Questions and permission prompts sometimes closing before you could answer
+- Your messages held back while a background agent was busy
+- Code stopping when reading or editing a file took over 20 seconds; it now waits
+  up to 5 minutes
 
 v2.1.339 makes Remote Control, `/background` and `/fork` work in Code Mode. The
 docs page, checked the same day, still lists them as unavailable and says to start
