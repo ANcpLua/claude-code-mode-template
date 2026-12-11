@@ -5,8 +5,8 @@ People and Claude both read this file. It holds the facts and the reasons.
 `.claude/rules/code-mode.md` holds Claude's working rules, and `CONTRIBUTING.md`
 holds setup and upkeep. Each fact lives in one file.
 
-Checked against Claude Code **v2.1.341** and the
-[Code Mode docs](https://code.claude.com/docs/en/code-mode) on **2026-12-10**. The
+Checked against Claude Code **v2.1.345** and the
+[Code Mode docs](https://code.claude.com/docs/en/code-mode) on **2026-12-11**. The
 `ccc` workflow keeps this current. The trade-offs below describe that version. An
 older one has more limits: the docs' requirements list them.
 
@@ -101,12 +101,15 @@ the usual way.
   outside the sandbox. Full isolation needs a container or VM.
 - **Ten-minute limit.** Code you wait on stops after ten minutes. Code runs in the
   background only in a session started in auto or `bypassPermissions` mode and
-  still in it. A session begun in a mode that asks, such as Manual or
-  `acceptEdits`, keeps waiting when you resume it in another mode: start a new
-  session in auto mode instead.
-- **Hook edge cases.** A `PreToolUse` hook that times out refuses the call with
-  `the hook did not finish`. One that fails another way, such as a missing script,
-  lets the call go on to permission checks unless it sets `"onFailure": "block"`.
+  still in it, and not started with a `--tools` list. A session begun in a mode
+  that asks, such as Manual or `acceptEdits`, keeps waiting when you resume it in
+  another mode: start a new session in auto mode instead.
+- **Hook edge cases.** A `PreToolUse` hook that times out, or an agent hook that
+  ends without a decision, refuses the call with `the hook did not finish`; after
+  code has run, calls outside code can get this error too. A `command` or `http`
+  hook with `"onFailure": "continue"` lets a timed-out call go on to permission
+  checks instead. One that fails another way, such as a missing script, lets the
+  call go on to permission checks unless it sets `"onFailure": "block"`.
   A command can reach the hook with a `cd` in front,
   such as `cd 'app' && git push`, so a hook that allows or blocks shell commands
   has to check each part of a command. `UserPromptSubmit` hooks don't receive code
@@ -128,10 +131,14 @@ the usual way.
 | `"onFailure": "block"` on hooks | v2.1.328 (`mcp_tool`), v2.1.329 (`command`, `http`) | A guarding hook that fails stops the call instead of letting it run. |
 | `/permissions` | v2.1.332 | Refuses a rule that would be skipped at the next start and shows the reason, so a mistyped `ask` or `deny` rule doesn't fail without a word. |
 | easel, the built-in chart mod | v2.1.330 | Code can gather the numbers and easel draws the chart; it works in Code Mode from this version. |
-| OpenTelemetry events and metrics | v2.1.329 | Monitoring no longer has to be off. Each tool call the code makes sends its `tool_decision` and `tool_result` events under the tool's usual name; their `tool_use_id` starts with `repl_` or `toolu_cc_`. |
+| OpenTelemetry events and metrics | v2.1.329 | Monitoring no longer has to be off. Each tool call the code makes sends its `tool_decision` and `tool_result` events under the tool's usual name; their `tool_use_id` starts with `repl_` or `toolu_cc_`. In auto mode such a call has no `classifier_verdict`: find it on the `REPL` call's `tool_decision` event with the same `request_id`. |
 | OpenTelemetry tracing | v2.1.333 | Tracing no longer has to be off. Each tool call the code makes gets its own spans, so a trace shows the calls inside a program. Older versions start without Code Mode while tracing is on. |
 
 ## Use v2.1.340 or later
+
+v2.1.345 fixes rules in `~/.claude/rules` being ignored when that folder holds a
+link Claude Code can't read, which could drop the rules file you keep there for
+every project (see `CONTRIBUTING.md`).
 
 v2.1.340 fixes Code Mode problems you would otherwise hit:
 
@@ -203,8 +210,10 @@ them under each version.
 In `~/.claude/settings.json`:
 
 - Approve each program before it runs: `"permissions": { "ask": ["REPL"] }`. In
-  auto mode this brings the countdown prompts described under **Cons**. If Claude
-  reports that code can't start a subagent, remove the rule.
+  auto mode this brings the countdown prompts described under **Cons**, and code
+  you approve starts even if the classifier would block it, with its project edits
+  and read-only commands running without a prompt. If Claude reports that code
+  can't start a subagent, remove the rule.
 - Approve a specific command even in auto or bypass mode, for example
   `"permissions": { "ask": ["Bash(git push *)"] }`
 - If you check file searches with `Bash` rules or hooks, cover `Grep` and `Glob`
