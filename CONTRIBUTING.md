@@ -66,7 +66,8 @@ example `tools: Read, Bash, REPL`.
 
 ### Turn it off
 
-Remove the variable or set it to `0`. A `0` in either place wins, so with `1` in
+Remove the variable from your shell, `~/.claude/settings.json` and any
+`--settings` file, or set it to `0`. A `0` in any of them wins, so with `1` in
 your settings you can still start one session without Code Mode, for example for a
 browser task:
 
