@@ -1,0 +1,16 @@
+{
+  "name": "claude-code-mode-template",
+  "owner": {
+    "name": "ANcpLua"
+  },
+  "metadata": {
+    "description": "Claude Code mods accompanying claude-code-mode-template."
+  },
+  "plugins": [
+    {
+      "name": "context",
+      "source": "./mods/context",
+      "description": "Live Context sidebar pane showing window fill, category breakdown, deferred schemas, and expandable lists for MCP tools, agents, skills, and memory files."
+    }
+  ]
+}

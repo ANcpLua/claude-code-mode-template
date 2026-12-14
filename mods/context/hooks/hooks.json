@@ -1,0 +1,6 @@
+{
+  "description": "Live Context sidebar pane: /context and /context-pane draw the context window breakdown beside the transcript and refresh after each turn and compaction.",
+  "modules": [
+    "./register.ts"
+  ]
+}

@@ -17,5 +17,6 @@ build and test commands, conventions that differ from tool defaults, and pitfall
 
 - This repository is the Claude Code Mode template. Changes follow "Keeping the
   template current" in `CONTRIBUTING.md`.
-- Check a change with `actionlint .github/workflows/ccc.yaml` and
-  `wc -l .claude/rules/code-mode.md`.
+- Check a change with `actionlint .github/workflows/ccc.yaml`,
+  `wc -l .claude/rules/code-mode.md`, `claude plugin validate .`,
+  `claude plugin validate mods/context`, and `claude plugin test mods/context`.

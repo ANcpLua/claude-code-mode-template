@@ -32,6 +32,8 @@ the usual way.
 | --- | --- | --- |
 | `README.md` | People and Claude | What Code Mode is, its trade-offs, and what works well with it. |
 | `.claude/rules/code-mode.md` | Claude, every session | How to work in Code Mode: when to batch calls in code, how to write and report that code, time limits and safety. Applies only while Code Mode is on, so you can also use it in every project on your machine (see `CONTRIBUTING.md`). |
+| `mods/context/` | Claude Code | A Claude Code mod that draws the live **Context** sidebar pane (window fill bar, category breakdown, deferred schemas, and expandable MCP tools, agents, skills, and memory lists) in terminal and Desktop sessions. |
+| `.claude-plugin/marketplace.json` | Claude Code | Plugin marketplace manifest exposing `mods/context` as `context`. |
 | `CLAUDE.md` | Claude, every session | Your project's own facts: build and test commands, conventions, pitfalls. |
 | `CONTRIBUTING.md` | People and the ccc agent | Turning Code Mode on and off, using the rules everywhere, setting up `ccc`, and which file holds what. |
 | `.github/workflows/ccc.yaml` | GitHub Actions | **ccc**, Claude Code changelog aware: reviews each new Claude Code release for Code Mode. |
@@ -119,6 +121,34 @@ the usual way.
   them. Don't rely on that hook to hide a value in a refused call's input, such
   as a Bash command: the `refusedCalls` field can repeat it, and Claude reads it
   unchanged.
+
+## Context sidebar mod
+
+`mods/context/` brings Claude Code on the web's right-hand **Context** panel to
+local Claude Code sessions (CLI and Desktop, with or without Code Mode). It reads
+`$.session.usage({ breakdown })` and docks beside the transcript in wide fullscreen
+terminals (or inline above the prompt when narrower):
+
+- **Header and segmented bar:** percentage used, tokens against the window, and a
+  category-colored fill bar.
+- **Breakdown rows:** used categories heaviest first (`Messages`, `System tools`,
+  `Skills`, `System prompt`, `Memory files`, `MCP server instructions`, `MCP tools`,
+  `Custom agents`), followed by compaction buffer / free space and deferred schemas.
+- **Expandable lists:** `MCP tools`, `Custom agents`, `Skills`, deferred tools,
+  `Memory files` (paths redacted when persisted off box), and `Messages breakdown`.
+- **Automatic refresh:** updates locally (`summary`, no API calls) at startup, after
+  a 3-second settle for async MCP servers, after each main-loop turn, after
+  `/compact`, `/clear`, `/resume`, and `/model`. Press `f` (**Exact**) or run
+  `/context full` for an exact API token count; run `/context text` for Claude
+  Code's built-in transcript printout, or `/context-pane` to toggle the sidebar.
+
+Install in Claude Code:
+
+```text
+/plugin install context --marketplace ANcpLua/claude-code-mode-template
+```
+
+Single-session testing and development checks are in `CONTRIBUTING.md`.
 
 ## Works well with Code Mode
 

@@ -1,0 +1,9 @@
+{
+  "name": "context",
+  "version": "0.1.0",
+  "description": "Live Context sidebar pane for Claude Code showing window fill, category breakdown, deferred schemas, and expandable lists for MCP tools, agents, skills, and memory files.",
+  "license": "MIT",
+  "author": {
+    "name": "ANcpLua"
+  }
+}

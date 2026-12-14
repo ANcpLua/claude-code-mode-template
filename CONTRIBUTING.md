@@ -109,6 +109,38 @@ where you keep repositories, for example:
 { "claudeMdExcludes": ["**/Projects/**/.claude/rules/code-mode.md"] }
 ```
 
+## Install the Context sidebar mod
+
+The repository doubles as a Claude Code plugin marketplace for `mods/context/`:
+
+- **Install from GitHub** inside Claude Code (v2.1.275+):
+
+  ```text
+  /plugin install context --marketplace ANcpLua/claude-code-mode-template
+  ```
+
+- **Install from a local clone** in your shell:
+
+  ```bash
+  claude plugin marketplace add ~/RiderProjects/claude-code-mode-template
+  claude plugin install context@claude-code-mode-template
+  ```
+
+- **Try for one session** without installing (in tmux, set `CLAUDE_CODE_NO_FLICKER=1`
+  to dock the sidebar on the right):
+
+  ```bash
+  claude --plugin-dir ./mods/context
+  ```
+
+- **Validate and test** changes to the mod:
+
+  ```bash
+  claude plugin validate .
+  claude plugin validate mods/context
+  claude plugin test mods/context
+  ```
+
 ## Set up ccc
 
 `ccc` (`.github/workflows/ccc.yaml`) runs once a day and on demand. Without its
