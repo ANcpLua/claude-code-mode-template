@@ -5,8 +5,8 @@ People and Claude both read this file. It holds the facts and the reasons.
 `.claude/rules/code-mode.md` holds Claude's working rules, and `CONTRIBUTING.md`
 holds setup and upkeep. Each fact lives in one file.
 
-Checked against Claude Code **v2.1.345** and the
-[Code Mode docs](https://code.claude.com/docs/en/code-mode) on **2026-12-11**. The
+Checked against Claude Code **v2.1.347** and the
+[Code Mode docs](https://code.claude.com/docs/en/code-mode) on **2026-12-15**. The
 `ccc` workflow keeps this current. The trade-offs below describe that version. An
 older one has more limits: the docs' requirements list them.
 
@@ -101,7 +101,8 @@ the usual way.
   auto-approves still prompt.
 - **Sandbox covers shell only.** The JavaScript and its file, web and MCP calls run
   outside the sandbox. Full isolation needs a container or VM.
-- **Ten-minute limit.** Code you wait on stops after ten minutes. Code runs in the
+- **Ten-minute limit.** Code you wait on stops after ten minutes; in Manual and
+  `acceptEdits` modes, time at a permission prompt doesn't count. Code runs in the
   background only in a session started in auto or `bypassPermissions` mode and
   still in it, and not started with a `--tools` list. A session begun in a mode
   that asks, such as Manual or `acceptEdits`, keeps waiting when you resume it in
@@ -157,6 +158,7 @@ Single-session testing and development checks are in `CONTRIBUTING.md`.
 | Remote Control | v2.1.339 | Works in Code Mode sessions from this version, so you can follow one away from the terminal; View live output shows a running command's output there. |
 | `/background` and `/fork` | v2.1.339 | Work in Code Mode sessions from this version: move a session to the background, or start a background copy of it. |
 | `/tasks` | v2.1.329 | Lists background code, subagents, scheduled tasks, `/loop` wakeups and forks in one place; `x` stops one after asking. |
+| `rm` guard | v2.1.347 | Refuses `rm` of your home folder, the whole disk or a top-level system folder, even in a script, on macOS, Linux and WSL. It catches a command built from a computed path that the auto-mode classifier never saw, or one in a `bypassPermissions` program. Not on self-hosted runners or with a temporary config folder. |
 | `/status` | v2.1.327 | Lists hook matchers that never match, so a misspelled `REPL` matcher shows up. |
 | `"onFailure": "block"` on hooks | v2.1.328 (`mcp_tool`), v2.1.329 (`command`, `http`) | A guarding hook that fails stops the call instead of letting it run. |
 | `/permissions` | v2.1.332 | Refuses a rule that would be skipped at the next start and shows the reason, so a mistyped `ask` or `deny` rule doesn't fail without a word. |
@@ -242,8 +244,9 @@ In `~/.claude/settings.json`:
 - Approve each program before it runs: `"permissions": { "ask": ["REPL"] }`. In
   auto mode this brings the countdown prompts described under **Cons**, and code
   you approve starts even if the classifier would block it, with its project edits
-  and read-only commands running without a prompt. If Claude reports that code
-  can't start a subagent, remove the rule.
+  and read-only commands running without a prompt. The main conversation's
+  `Ctrl+O` view doesn't show a subagent's code. If Claude reports that code can't
+  start a subagent, remove the rule.
 - Approve a specific command even in auto or bypass mode, for example
   `"permissions": { "ask": ["Bash(git push *)"] }`
 - If you check file searches with `Bash` rules or hooks, cover `Grep` and `Glob`
@@ -261,7 +264,10 @@ In `~/.claude/settings.json`:
   makes many calls.
 
 An organization can block Code Mode for everyone by setting
-`CLAUDE_CODE_EXPERIMENTAL_CODE_MODE` to `0` in managed settings.
+`CLAUDE_CODE_EXPERIMENTAL_CODE_MODE` to `0` in managed settings. Where people can
+connect through a cloud provider, deliver it through MDM or a managed settings
+file: server-managed settings don't reach someone who sets a provider variable
+such as `CLAUDE_CODE_USE_BEDROCK` themselves.
 
 ## How this stays current
 
