@@ -89,6 +89,10 @@ To have the rules wherever Code Mode is on, put the file in `~/.claude/rules/`,
 where Claude Code loads it in every project. The rules apply only while Code Mode
 is on, so they stay quiet in other sessions.
 
+If you set `CLAUDE_CONFIG_DIR`, Claude Code v2.1.347 and later don't load
+`~/.claude/rules/`. Put the file in that folder's `rules` instead, or link that
+`rules` folder to `~/.claude/rules`.
+
 - **Copy it** once: `cp .claude/rules/code-mode.md ~/.claude/rules/`. Updates from
   `ccc` don't reach the copy.
 - **Or let your dotfiles manager fetch it**, so updates arrive. With chezmoi, add
