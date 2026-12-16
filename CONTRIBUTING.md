@@ -16,10 +16,14 @@ Claude Code starts.
 
 - Claude Code v2.1.334 or later. Code Mode starts on v2.1.323, with the problems
   `README.md` lists. Check with `claude --version`, update with `claude update`.
+  On the `stable` channel, if the update doesn't reach that version, wait for
+  `stable` to catch up or switch to `latest`.
 - The native install of Claude Code. On Windows, also Git for Windows.
 - A supported model: Opus 5.5, Sonnet 5.5, Haiku 5.5 or Fable 5.2. On a cloud
   provider, pass its full name, for example `--model claude-opus-5-5`: an alias
-  such as `sonnet` can select an older model there.
+  such as `sonnet` can select an older model there. If you select the model by a
+  deployment name or an application inference profile, ask whoever manages it
+  which model it points to.
 - An account Code Mode is open to: see **Narrow eligibility** in `README.md`.
 - An interactive `claude` session in a terminal.
 

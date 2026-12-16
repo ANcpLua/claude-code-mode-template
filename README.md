@@ -5,8 +5,8 @@ People and Claude both read this file. It holds the facts and the reasons.
 `.claude/rules/code-mode.md` holds Claude's working rules, and `CONTRIBUTING.md`
 holds setup and upkeep. Each fact lives in one file.
 
-Checked against Claude Code **v2.1.347** and the
-[Code Mode docs](https://code.claude.com/docs/en/code-mode) on **2026-12-15**. The
+Checked against Claude Code **v2.1.348** and the
+[Code Mode docs](https://code.claude.com/docs/en/code-mode) on **2026-12-16**. The
 `ccc` workflow keeps this current. The trade-offs below describe that version. An
 older one has more limits: the docs' requirements list them.
 
@@ -63,8 +63,8 @@ the usual way.
 ## Cons
 
 - **Experimental.** It can change or disappear in any release.
-- **Lost tools.** Claude in Chrome and computer use don't work in Code Mode
-  sessions. Code can't send files to a connector with file transfers.
+- **Lost tools.** Claude in Chrome, computer use and MCP events don't work in Code
+  Mode sessions. Code can't send files to a connector with file transfers.
 - **Terminal only.** Not in the VS Code panel, the Desktop app or cloud sessions. A
   session can't move to the Desktop app. Agent-team teammates run in Code Mode in
   the default in-process display mode and start without it in split panes.
@@ -158,7 +158,7 @@ Single-session testing and development checks are in `CONTRIBUTING.md`.
 | Remote Control | v2.1.339 | Works in Code Mode sessions from this version, so you can follow one away from the terminal; View live output shows a running command's output there. |
 | `/background` and `/fork` | v2.1.339 | Work in Code Mode sessions from this version: move a session to the background, or start a background copy of it. |
 | `/tasks` | v2.1.329 | Lists background code, subagents, scheduled tasks, `/loop` wakeups and forks in one place; `x` stops one after asking. |
-| `rm` guard | v2.1.347 | Refuses `rm` of your home folder, the whole disk or a top-level system folder, even in a script, on macOS, Linux and WSL. It catches a command built from a computed path that the auto-mode classifier never saw, or one in a `bypassPermissions` program. Not on self-hosted runners or with a temporary config folder. |
+| `rm` guard | v2.1.347 | Refuses `rm` of your home folder, the whole disk or a top-level system folder, even in a script, on macOS, Linux and WSL. It catches a command built from a computed path that the auto-mode classifier never saw, or one in a `bypassPermissions` program. Not on self-hosted runners or with a temporary config folder. On Windows, from v2.1.348, only for an `rm` typed directly in a Git Bash command, not one in a script, `bash -c` or PowerShell. |
 | `/status` | v2.1.327 | Lists hook matchers that never match, so a misspelled `REPL` matcher shows up. |
 | `"onFailure": "block"` on hooks | v2.1.328 (`mcp_tool`), v2.1.329 (`command`, `http`) | A guarding hook that fails stops the call instead of letting it run. |
 | `/permissions` | v2.1.332 | Refuses a rule that would be skipped at the next start and shows the reason, so a mistyped `ask` or `deny` rule doesn't fail without a word. |
@@ -167,6 +167,14 @@ Single-session testing and development checks are in `CONTRIBUTING.md`.
 | OpenTelemetry tracing | v2.1.333 | Tracing no longer has to be off. Each tool call the code makes gets its own spans, so a trace shows the calls inside a program. Older versions start without Code Mode while tracing is on. |
 
 ## Use v2.1.340 or later
+
+v2.1.348 fixes two problems with stopped and backgrounded work:
+
+- A background command, agent, monitor or MCP call that you stopped, for example
+  one that code started, starting again after Claude Code restarts or you reopen
+  the session
+- A slow commit or push moving to the background when a subagent reported back,
+  where a failing commit hook could erase Claude's next edits
 
 v2.1.345 fixes rules in `~/.claude/rules` being ignored when that folder holds a
 link Claude Code can't read, which could drop the rules file you keep there for
@@ -267,7 +275,11 @@ An organization can block Code Mode for everyone by setting
 `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE` to `0` in managed settings. Where people can
 connect through a cloud provider, deliver it through MDM or a managed settings
 file: server-managed settings don't reach someone who sets a provider variable
-such as `CLAUDE_CODE_USE_BEDROCK` themselves.
+such as `CLAUDE_CODE_USE_BEDROCK` themselves. If you already deploy a policy, add
+the variable to its existing `env` block, to server-managed settings that already
+deliver one, and to each `managedSettings` object a policy helper outputs. Put in
+a new, higher-ranked source alone, it makes Claude Code ignore the existing
+policy's permission rules and most of its other settings by default.
 
 ## How this stays current
 
