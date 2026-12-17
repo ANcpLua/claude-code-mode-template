@@ -6,7 +6,7 @@ People and Claude both read this file. It holds the facts and the reasons.
 holds setup and upkeep. Each fact lives in one file.
 
 Checked against Claude Code **v2.1.348** and the
-[Code Mode docs](https://code.claude.com/docs/en/code-mode) on **2026-12-16**. The
+[Code Mode docs](https://code.claude.com/docs/en/code-mode) on **2026-12-17**. The
 `ccc` workflow keeps this current. The trade-offs below describe that version. An
 older one has more limits: the docs' requirements list them.
 
@@ -119,7 +119,11 @@ the usual way.
   output: check it in a `PostToolUse` hook on `REPL`. A hook that redacts there must
   also leave `uncutOutputNote`, the path to the uncut text, out of the copy it
   returns, and set `images`, `documents` and `imagePagesFailed` to `[]` to hide
-  them. Don't rely on that hook to hide a value in a refused call's input, such
+  them. Return the `code`, `stdout` and `stderr` fields as strings, or Claude can
+  get the unredacted output. It also does when the hook blocks without returning
+  a redacted copy beside `"decision": "block"`, or crashes, times out or prints
+  invalid JSON: catch errors and return a copy with placeholder text.
+  Don't rely on that hook to hide a value in a refused call's input, such
   as a Bash command: the `refusedCalls` field can repeat it, and Claude reads it
   unchanged.
 
