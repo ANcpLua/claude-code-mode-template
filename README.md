@@ -5,8 +5,8 @@ People and Claude both read this file. It holds the facts and the reasons.
 `.claude/rules/code-mode.md` holds Claude's working rules, and `CONTRIBUTING.md`
 holds setup and upkeep. Each fact lives in one file.
 
-Checked against Claude Code **v2.1.348** and the
-[Code Mode docs](https://code.claude.com/docs/en/code-mode) on **2026-12-17**. The
+Checked against Claude Code **v2.1.352** and the
+[Code Mode docs](https://code.claude.com/docs/en/code-mode) on **2026-12-21**. The
 `ccc` workflow keeps this current. The trade-offs below describe that version. An
 older one has more limits: the docs' requirements list them.
 
@@ -83,7 +83,8 @@ the usual way.
   `apiKeyHelper`, `ANTHROPIC_AUTH_TOKEN`, or an `Authorization` or `X-Api-Key`
   header in `ANTHROPIC_CUSTOM_HEADERS`. Also a custom `ANTHROPIC_BASE_URL` and
   launch options that take the `REPL` tool away:
-  `--restricted`, a `--tools` list without it, or a `deny` rule on it.
+  `--restricted`, a `--tools` list without it, `REPL` in `--disallowedTools`, or a
+  `deny` rule on it.
   OpenTelemetry doesn't block it, and neither does `DISABLE_TELEMETRY` or another
   setting that turns feature-flag fetching off.
 - **Less visible by default.** You see the tool calls, not the code, unless you open
@@ -165,6 +166,7 @@ Single-session testing and development checks are in `CONTRIBUTING.md`.
 | `rm` guard | v2.1.347 | Refuses `rm` of your home folder, the whole disk or a top-level system folder, even in a script, on macOS, Linux and WSL. It catches a command built from a computed path that the auto-mode classifier never saw, or one in a `bypassPermissions` program. Not on self-hosted runners or with a temporary config folder. On Windows, from v2.1.348, only for an `rm` typed directly in a Git Bash command, not one in a script, `bash -c` or PowerShell. |
 | `/status` | v2.1.327 | Lists hook matchers that never match, so a misspelled `REPL` matcher shows up. |
 | `"onFailure": "block"` on hooks | v2.1.328 (`mcp_tool`), v2.1.329 (`command`, `http`) | A guarding hook that fails stops the call instead of letting it run. |
+| `deny` and `ask` rules on one MCP parameter | v2.1.352 | A rule such as `mcp__github__create_pull_request(repo:acme*)` checks an MCP call's input, so it catches a call from code whose value the auto-mode classifier never saw, without blocking the whole tool. |
 | `/permissions` | v2.1.332 | Refuses a rule that would be skipped at the next start and shows the reason, so a mistyped `ask` or `deny` rule doesn't fail without a word. |
 | easel, the built-in chart mod | v2.1.330 | Code can gather the numbers and easel draws the chart; it works in Code Mode from this version. |
 | OpenTelemetry events and metrics | v2.1.329 | Monitoring no longer has to be off. Each tool call the code makes sends its `tool_decision` and `tool_result` events under the tool's usual name; their `tool_use_id` starts with `repl_` or `toolu_cc_`. In auto mode such a call has no `classifier_verdict`: find it on the `REPL` call's `tool_decision` event with the same `request_id`. |
@@ -266,10 +268,12 @@ In `~/.claude/settings.json`:
   hook matcher, add both tools to `ask` or `deny`, or limit paths with a `Read`
   deny rule such as `Read(./secrets/**)`.
 - Keep commands in the sandbox when code asks to leave it: turn on strict sandbox
-  mode.
+  mode. In auto mode, the classifier reviews only the code that asks, not the
+  command.
 - If you export OpenTelemetry events, leave `OTEL_LOG_TOOL_DETAILS` unset unless
   your backend may receive values that code reads and passes on, such as a token
-  from a file. With tracing on, also leave `OTEL_LOG_TOOL_CONTENT` unset, and with
+  from a file. From v2.1.352, `OTEL_LOG_TOOL_NAMES` logs which MCP tools, skills
+  and plugins were used, without tool inputs. With tracing on, also leave `OTEL_LOG_TOOL_CONTENT` unset, and with
   it `OTEL_LOG_RAW_API_BODIES`, `OTEL_LOG_ASSISTANT_RESPONSES` and
   `OTEL_LOG_USER_PROMPTS`, unless your backend may receive what calls from code
   return. Export events too and audit from those: spans can be lost after code
