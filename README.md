@@ -5,8 +5,8 @@ People and Claude both read this file. It holds the facts and the reasons.
 `.claude/rules/code-mode.md` holds Claude's working rules, and `CONTRIBUTING.md`
 holds setup and upkeep. Each fact lives in one file.
 
-Checked against Claude Code **v2.1.352** and the
-[Code Mode docs](https://code.claude.com/docs/en/code-mode) on **2026-12-21**. The
+Checked against Claude Code **v2.1.355** and the
+[Code Mode docs](https://code.claude.com/docs/en/code-mode) on **2026-12-22**. The
 `ccc` workflow keeps this current. The trade-offs below describe that version. An
 older one has more limits: the docs' requirements list them.
 
@@ -74,11 +74,12 @@ the usual way.
   resumed on a cloud provider. A resumed session keeps no variables from its
   earlier code.
 - **Narrow eligibility.** The native install (on Windows, with Git for Windows),
-  with Opus 5.5, Sonnet 5.5, Haiku 5.5 or Fable 5.2, on a Claude subscription, a Console account or a cloud provider:
+  with Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2 or a later model such as Opus 5.6
+  or Sonnet 5.6 (v2.1.354), on a Claude subscription, a Console account or a cloud provider:
   Amazon Bedrock, Google Cloud's Agent Platform, Microsoft Foundry or Claude
   Platform on AWS. With an Enterprise Admin Console sign-in, only Agent Platform or
   Bedrock without the Mantle endpoint. Not through a gateway or with Claude for
-  Government; not under HIPAA or zero data retention.
+  Government; not under HIPAA.
 - **Settings that block it.** On a direct connection to Anthropic, an
   `apiKeyHelper`, `ANTHROPIC_AUTH_TOKEN`, or an `Authorization` or `X-Api-Key`
   header in `ANTHROPIC_CUSTOM_HEADERS`. Also a custom `ANTHROPIC_BASE_URL` and
@@ -165,8 +166,9 @@ Single-session testing and development checks are in `CONTRIBUTING.md`.
 | `/tasks` | v2.1.329 | Lists background code, subagents, scheduled tasks, `/loop` wakeups and forks in one place; `x` stops one after asking. |
 | `rm` guard | v2.1.347 | Refuses `rm` of your home folder, the whole disk or a top-level system folder, even in a script, on macOS, Linux and WSL. It catches a command built from a computed path that the auto-mode classifier never saw, or one in a `bypassPermissions` program. Not on self-hosted runners or with a temporary config folder. On Windows, from v2.1.348, only for an `rm` typed directly in a Git Bash command, not one in a script, `bash -c` or PowerShell. |
 | `/status` | v2.1.327 | Lists hook matchers that never match, so a misspelled `REPL` matcher shows up. |
-| `"onFailure": "block"` on hooks | v2.1.328 (`mcp_tool`), v2.1.329 (`command`, `http`) | A guarding hook that fails stops the call instead of letting it run. |
+| `"onFailure": "block"` on hooks | v2.1.328 (`mcp_tool`), v2.1.329 (`command`, `http`) | A guarding hook that fails stops the call instead of letting it run. From v2.1.354, an `mcp_tool` hook whose server restarts or keeps dropping is retried, so it may run twice; with `block`, the call stops if the retry fails. |
 | `deny` and `ask` rules on one MCP parameter | v2.1.352 | A rule such as `mcp__github__create_pull_request(repo:acme*)` checks an MCP call's input, so it catches a call from code whose value the auto-mode classifier never saw, without blocking the whole tool. |
+| `sandbox.filesystem.ask` | v2.1.354 | Sandboxed commands can't open the paths it lists until you allow them on a prompt, so a command that code builds from a computed path still asks. |
 | `/permissions` | v2.1.332 | Refuses a rule that would be skipped at the next start and shows the reason, so a mistyped `ask` or `deny` rule doesn't fail without a word. |
 | easel, the built-in chart mod | v2.1.330 | Code can gather the numbers and easel draws the chart; it works in Code Mode from this version. |
 | OpenTelemetry events and metrics | v2.1.329 | Monitoring no longer has to be off. Each tool call the code makes sends its `tool_decision` and `tool_result` events under the tool's usual name; their `tool_use_id` starts with `repl_` or `toolu_cc_`. In auto mode such a call has no `classifier_verdict`: find it on the `REPL` call's `tool_decision` event with the same `request_id`. |
@@ -249,7 +251,7 @@ them under each version.
 | The same change across many files | Work in a browser or on the desktop |
 | Searches whose results need filtering | Sessions in VS Code, the Desktop app or the cloud |
 | Several independent commands | Teams behind a gateway or on Claude for Government |
-| Find, edit and test in one chain | Organizations with HIPAA or zero data retention |
+| Find, edit and test in one chain | Organizations under HIPAA |
 
 ## Guardrails worth adding
 
