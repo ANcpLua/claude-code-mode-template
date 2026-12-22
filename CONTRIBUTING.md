@@ -19,7 +19,8 @@ Claude Code starts.
   On the `stable` channel, if the update doesn't reach that version, wait for
   `stable` to catch up or switch to `latest`.
 - The native install of Claude Code. On Windows, also Git for Windows.
-- A supported model: Opus 5.5, Sonnet 5.5, Haiku 5.5 or Fable 5.2. On a cloud
+- A supported model: Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2 or a later model,
+  such as Opus 5.6 or Sonnet 5.6 (v2.1.354). On a cloud
   provider, pass its full name, for example `--model claude-opus-5-5`: an alias
   such as `sonnet` can select an older model there. If you select the model by a
   deployment name or an application inference profile, ask whoever manages it
